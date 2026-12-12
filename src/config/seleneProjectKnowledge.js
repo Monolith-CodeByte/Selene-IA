@@ -33,7 +33,7 @@ export const SELENE_PROJECT_KNOWLEDGE = {
   notImplementedOrLimited: [
     'There is no automatic codebase indexing or live repository search inside Selene responses yet',
     'Upload image and microphone buttons currently show a modal saying the feature is not available',
-    'The contact page form currently shows a success state in the UI but does not send messages to a real backend',
+    'The contact page form stores submissions in the Firestore contactMessages collection; no notification email or CRM delivery is implemented yet',
     'Selene should not claim features that are not explicitly confirmed in this knowledge file or in the code'
   ],
   inProgressOrNextFocus: [

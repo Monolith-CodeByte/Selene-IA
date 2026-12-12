@@ -367,21 +367,22 @@ export function ContactPage() {
                 <div class="grid gap-6 sm:grid-cols-2">
                   <div class="space-y-2">
                     <label class="text-sm font-medium">Name</label>
-                    <input type="text" required placeholder="Your name" class="input">
+                    <input type="text" name="name" required placeholder="Your name" class="input">
                   </div>
                   <div class="space-y-2">
                     <label class="text-sm font-medium">Email</label>
-                    <input type="email" required placeholder="your@email.com" class="input">
+                    <input type="email" name="email" required placeholder="your@email.com" class="input">
                   </div>
                 </div>
                 <div class="space-y-2">
                   <label class="text-sm font-medium">Subject</label>
-                  <input type="text" required placeholder="How can we help?" class="input">
+                  <input type="text" name="subject" required placeholder="How can we help?" class="input">
                 </div>
                 <div class="space-y-2">
                   <label class="text-sm font-medium">Message</label>
-                  <textarea required placeholder="Tell us more about your inquiry..." rows="5" class="input textarea"></textarea>
+                  <textarea name="message" required placeholder="Tell us more about your inquiry..." rows="5" class="input textarea"></textarea>
                 </div>
+                <p data-contact-error class="hidden text-sm" style="color: #ef4444;" role="alert"></p>
                 <button type="submit" class="btn btn-primary group w-full">
                   <span class="mr-2 transition-transform duration-300 group-hover:translate-x-1">${icons.send}</span>
                   Send Message
