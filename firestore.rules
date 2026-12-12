@@ -94,6 +94,35 @@ service cloud.firestore {
       }
     }
 
+    // ------------------------------------------------------- contactMessages
+    // Anonymous create-only surface for the public landing contact form.
+    // Nothing is readable, editable or deletable from any client; submissions
+    // are reviewed in the Firebase console. Shape is constrained here so the
+    // rules, not the browser, are the security boundary.
+    match /contactMessages/{messageId} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['name', 'email', 'subject', 'message', 'createdAt'])
+        // Every stored field must be present.
+        && request.resource.data.keys().hasAll(['name', 'email', 'subject', 'message', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$')
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 5000
+        // Timestamp is server-owned; a client-supplied date is rejected.
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if false;
+    }
+
     // Anything not matched above is denied by default.
   }
 }

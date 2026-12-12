@@ -1,8 +1,8 @@
 # Landing contact form: real technical debt and execution plan
 
-**Audience:** any AI agent asked to implement this fix. Read the whole document before touching a file.
-**Status:** analysis only. No code was changed for this document. The destination decision in §4 is still open.
-**Baseline:** verified against the post-merge working tree on branch `feat/resolve-config-users`, commits `4652ad3` (P5) and `f297054` (`.env.example`). Re-verify the line numbers before editing; they refer to this baseline.
+**Audience:** historical plan. The fix is implemented and archived; see `openspec/changes/contact-form-firestore/archive-report.md`.
+**Status:** implemented and archived (2026-12-12). Destination resolved to Firestore `contactMessages`.
+**Baseline:** the plan was verified against branch `feat/resolve-config-users`, commits `4652ad3` (P5) and `f297054` (`.env.example`). The implementation later landed on `main` after PR #12. Treat the line numbers below as historical and re-verify them before editing.
 
 ---
 
@@ -73,6 +73,8 @@ Three independent gaps, all required for the fix:
 The data loss is not an intermittent network problem: **discarding every submission is the current designed behavior.** All five acceptance criteria fail, the fifth most severely.
 
 ## 4. Decision gate — destination (human decision, do not invent it)
+
+**Resolved:** the maintainer chose the default Firestore `contactMessages` branch on 2026-12-12. The rest of this section is preserved as the original decision rationale.
 
 The user has not yet chosen a destination. Apply this rule before any edit:
 

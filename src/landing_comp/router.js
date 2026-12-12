@@ -1,3 +1,5 @@
+import { ContactValidationError, submitContactMessage } from '../services/contact.js';
+
 // Simple SPA Router for Vanilla JS
 class Router {
     constructor(routes) {
@@ -74,21 +76,54 @@ class Router {
             const newForm = contactForm.cloneNode(true);
             contactForm.parentNode.replaceChild(newForm, contactForm);
 
-            newForm.addEventListener('submit', (e) => {
+            newForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
 
                 const formContainer = document.getElementById('form-container');
                 if (!formContainer) return;
 
-                formContainer.innerHTML = `
-                    <div class="flex flex-col items-center justify-center py-12 text-center animate-fade-in-up">
-                        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg shadow-green-500/30">
-                            ${icons.checkCircle}
+                const submitButton = newForm.querySelector('button[type="submit"]');
+                const errorBox = newForm.querySelector('[data-contact-error]');
+                const originalButtonHTML = submitButton ? submitButton.innerHTML : '';
+
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<span>Sending…</span>';
+                }
+
+                if (errorBox) {
+                    errorBox.textContent = '';
+                    errorBox.classList.add('hidden');
+                }
+
+                try {
+                    const values = Object.fromEntries(new FormData(newForm).entries());
+                    await submitContactMessage(values);
+
+                    formContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-12 text-center animate-fade-in-up">
+                            <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg shadow-green-500/30">
+                                ${icons.checkCircle}
+                            </div>
+                            <h3 class="mb-2 text-xl font-semibold text-foreground">Message Sent!</h3>
+                            <p class="text-muted-foreground">Thank you for reaching out. We'll get back to you soon.</p>
                         </div>
-                        <h3 class="mb-2 text-xl font-semibold text-foreground">Message Sent!</h3>
-                        <p class="text-muted-foreground">Thank you for reaching out. We'll get back to you soon.</p>
-                    </div>
-                `;
+                    `;
+                } catch (error) {
+                    console.error(error);
+
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = originalButtonHTML;
+                    }
+
+                    if (errorBox) {
+                        errorBox.textContent = error instanceof ContactValidationError
+                            ? error.message
+                            : "We couldn't send your message. Please try again.";
+                        errorBox.classList.remove('hidden');
+                    }
+                }
             });
         }
 

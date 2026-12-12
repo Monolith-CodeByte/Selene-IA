@@ -463,6 +463,138 @@ describe('users/{uid}/chats - owner-only history', () => {
     });
 });
 
+describe('contactMessages - anonymous submissions', () => {
+    const validContactMessage = () => ({
+        name: 'Ada Lovelace',
+        email: 'ada@example.com',
+        subject: 'Partnership',
+        message: 'I would like to know more about Selene.',
+        createdAt: serverTimestamp(),
+    });
+
+    const anonymousDb = () => testEnv.unauthenticatedContext().firestore();
+
+    async function seedContactMessage(id = 'contact-1') {
+        await testEnv.withSecurityRulesDisabled(async (context) => {
+            await setDoc(doc(context.firestore(), 'contactMessages', id), {
+                name: 'Seed',
+                email: 'seed@example.com',
+                subject: 'Seed',
+                message: 'Seed',
+                createdAt: new Date('2026-01-01T00:00:00Z'),
+            });
+        });
+    }
+
+    test('accepts a valid anonymous create', async () => {
+        await assertSucceeds(
+            addDoc(collection(anonymousDb(), 'contactMessages'), validContactMessage())
+        );
+    });
+
+    test('rejects reading stored contact messages', async () => {
+        await seedContactMessage();
+
+        await assertFails(getDoc(doc(anonymousDb(), 'contactMessages', 'contact-1')));
+    });
+
+    test('rejects updating a stored contact message', async () => {
+        await seedContactMessage();
+
+        await assertFails(
+            updateDoc(doc(anonymousDb(), 'contactMessages', 'contact-1'), {
+                subject: 'Changed',
+            })
+        );
+    });
+
+    test('rejects deleting a stored contact message', async () => {
+        await seedContactMessage();
+
+        await assertFails(deleteDoc(doc(anonymousDb(), 'contactMessages', 'contact-1')));
+    });
+
+    test('rejects a create missing a required field', async () => {
+        const { message, ...withoutMessage } = validContactMessage();
+
+        await assertFails(
+            addDoc(collection(anonymousDb(), 'contactMessages'), withoutMessage)
+        );
+    });
+
+    test('rejects a create with a non-string field', async () => {
+        await assertFails(
+            addDoc(collection(anonymousDb(), 'contactMessages'), {
+                ...validContactMessage(),
+                name: 42,
+            })
+        );
+    });
+
+    test('rejects a create with an over-length field', async () => {
+        const overLength = {
+            name: 'a'.repeat(121),
+            email: `${'a'.repeat(254)}@example.com`,
+            subject: 'a'.repeat(201),
+            message: 'a'.repeat(5001),
+        };
+
+        for (const [field, value] of Object.entries(overLength)) {
+            await assertFails(
+                addDoc(collection(anonymousDb(), 'contactMessages'), {
+                    ...validContactMessage(),
+                    [field]: value,
+                }),
+                `expected ${field} over its limit to be rejected`
+            );
+        }
+    });
+
+    test('rejects a create with an empty field', async () => {
+        await assertFails(
+            addDoc(collection(anonymousDb(), 'contactMessages'), {
+                ...validContactMessage(),
+                name: '',
+            })
+        );
+    });
+
+    test('rejects a create with a malformed email', async () => {
+        await assertFails(
+            addDoc(collection(anonymousDb(), 'contactMessages'), {
+                ...validContactMessage(),
+                email: 'not-an-email',
+            })
+        );
+    });
+
+    test('rejects a client-supplied createdAt instead of a server timestamp', async () => {
+        await assertFails(
+            addDoc(collection(anonymousDb(), 'contactMessages'), {
+                ...validContactMessage(),
+                createdAt: new Date('2000-01-01T00:00:00Z'),
+            })
+        );
+    });
+
+    test('rejects a create missing the server timestamp', async () => {
+        const { createdAt, ...withoutTimestamp } = validContactMessage();
+
+        await assertFails(
+            addDoc(collection(anonymousDb(), 'contactMessages'), withoutTimestamp)
+        );
+    });
+
+    test('rejects a create that smuggles an extra field', async () => {
+        await assertFails(
+            addDoc(collection(anonymousDb(), 'contactMessages'), {
+                ...validContactMessage(),
+                role: 'admin',
+            })
+        );
+    });
+});
+
 describe('profile existence guard', () => {
     beforeEach(async () => {
         await seedCompletedProfile();
