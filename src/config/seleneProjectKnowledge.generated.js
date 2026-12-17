@@ -1,5 +1,5 @@
 export const GENERATED_PROJECT_KNOWLEDGE = {
-  "generatedAt": "2026-12-12T20:19:50.225Z",
+  "generatedAt": "2026-12-12T21:46:29.096Z",
   "detectedRoutes": [
     "/ -> HomePage",
     "/contact -> ContactPage",
