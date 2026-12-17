@@ -147,15 +147,22 @@ describe('submitContactMessage', () => {
 describe('landing contact form wiring', () => {
     const routerSource = readFileSync(join(repoRoot, 'src/landing_comp/router.js'), 'utf8');
 
-    test('awaits the real submission before rendering the success copy', () => {
+    test('renders success copy only inside the try, after the awaited submission', () => {
         const submitIndex = routerSource.indexOf('await submitContactMessage');
         const successIndex = routerSource.indexOf('Message Sent!');
+        const catchIndex = routerSource.indexOf('} catch (error) {', submitIndex);
 
         assert.ok(submitIndex !== -1, 'router must await submitContactMessage');
         assert.ok(successIndex !== -1, 'router must keep the Message Sent! success copy');
+        assert.ok(catchIndex !== -1, 'contact handler must keep its catch block');
+
         assert.ok(
             submitIndex < successIndex,
             'success copy must come after the awaited submission, never before it'
+        );
+        assert.ok(
+            successIndex < catchIndex,
+            'success copy must stay inside the try block; moving it into/after catch would show success on failure'
         );
     });
 
