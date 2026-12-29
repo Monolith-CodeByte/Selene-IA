@@ -26,6 +26,36 @@ This PR makes style loading non-blocking, guards the render callback, and resolv
 ## Notes
 
 - Verification: new test file RED (missing `getHashId` export) then GREEN at 7/7; `npm run test:unit` 88/88; `npm run build` exit 0 with only the pre-existing chunk-over-500-kB warning.
-- Manual smoke still pending, per `openspec/shared/landing-router-navigation-debt.md`: (1) block the landing style asset in DevTools and navigate, expecting rendered content instead of a blank page; (2) open `#advertising` and a hash with encoded/special characters, expecting correct scroll or a safe top fallback with no console error; (3) confirm `/`, `/features`, `/privacy`, `/terms`, and `/contact` still navigate normally.
+- Manual smoke verified in browser (see **Browser Verification** below).
 - Out of scope in the source debt document: rapid-navigation `setTimeout` race conditions and the fact that no `href="#..."` links currently exist in the landing components.
 - Commit and push are intentionally left to the maintainer.
+
+## Browser Verification
+
+Manual smoke verified in browser. All points and subcategories below passed.
+
+### 1. Normal routes
+
+- `/`, `/features`, `/privacy`, `/terms`, and `/contact` each rendered content (no blank page), opacity transition completed, and no router errors in the console.
+- Internal navigation (Home "Explore Features" and footer links: Privacy, Terms, Contact) and browser back/forward navigation worked as expected.
+
+### 2. Normal hash (`#advertising`)
+
+- `http://localhost:5173/privacy#advertising` (page reload) scrolled to the "Advertising on Selene" section (`id="advertising"`).
+- Navigating from another route (e.g. `/features`) to `/privacy#advertising` also scrolled to the correct section.
+
+### 3. Special, encoded, and malformed hashes (safe behavior)
+
+- Encoded valid hash (`#section%202`): decoded correctly and scrolled to the target element (no error).
+- Selector-special hashes (`/#a.b`, `/#a:[`): no `DOMException`/`SyntaxError`, no blank page; safe fallback to top.
+- Malformed percent-encoding (`#%E0%A4%A`, `#%%%`): no console exception; navigation kept working with safe fallback to top.
+- Empty/bare hash (`#`): loaded normally, no error, stayed at top.
+
+### 4. Landing CSS blocked during navigation (key case)
+
+- `*/styles/style.css*` (landing stylesheet) was blocked via DevTools request blocking; the request was shown as blocked and the console logged `[Router] Failed to load landing styles ...` (expected).
+- Hard reload with the block active: the landing rendered content (unstyled) — not blank, not hidden, and not transparent.
+- With the block still active, navigation to `/features`, `/privacy`, `/terms`, and `/contact` (links and back/forward): content remained visible (unstyled) on each navigation, never blank; the console could repeat the expected load-failure log, but navigation was not broken.
+- After removing the block and reloading: the landing returned to the normal styled view.
+
+**Result:** All 4 points and all subcategories verified and approved.
