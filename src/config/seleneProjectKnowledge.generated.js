@@ -1,5 +1,5 @@
 export const GENERATED_PROJECT_KNOWLEDGE = {
-  "generatedAt": "2026-12-12T21:46:29.096Z",
+  "generatedAt": "2026-12-29T20:43:18.986Z",
   "detectedRoutes": [
     "/ -> HomePage",
     "/contact -> ContactPage",
@@ -25,6 +25,7 @@ export const GENERATED_PROJECT_KNOWLEDGE = {
     "src/services/api.js",
     "src/services/auth.js",
     "src/services/chatFailure.js",
+    "src/services/chatTitle.js",
     "src/services/contact.js",
     "src/services/gemini.js",
     "src/services/history.js",

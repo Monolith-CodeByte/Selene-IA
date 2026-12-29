@@ -188,8 +188,10 @@ export function initSidebar(onNewChat, onOpenSettings, user, onDeleteChat) {
       }
 
       chats.forEach((chat, index) => {
-        const btn = document.createElement('button');
+        const btn = document.createElement('div');
         btn.className = 'chat-item';
+        btn.setAttribute('role', 'button');
+        btn.setAttribute('tabindex', '0');
         btn.dataset.id = chat.id;
         btn.style.animationDelay = `${index * 0.05}s`;
 
@@ -199,13 +201,13 @@ export function initSidebar(onNewChat, onOpenSettings, user, onDeleteChat) {
               <span class="chat-title collapsed-hide">${chat.title}</span>
           </div>
           <div class="chat-actions collapsed-hide">
-              <button class="delete-chat-btn" title="Eliminar conversación">
+              <button class="delete-chat-btn" type="button" title="Eliminar conversación">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
               </button>
           </div>
         `;
 
-        btn.addEventListener('click', (e) => {
+        const activateChat = (e) => {
           if (e.target.closest('.delete-chat-btn')) return;
           const all = sidebar.querySelectorAll('.chat-item');
           all.forEach((x) => x.classList.remove('active'));
@@ -217,6 +219,15 @@ export function initSidebar(onNewChat, onOpenSettings, user, onDeleteChat) {
 
           const event = new CustomEvent('load-chat', { detail: { chatId: chat.id } });
           document.dispatchEvent(event);
+        };
+
+        btn.addEventListener('click', activateChat);
+        btn.addEventListener('keydown', (e) => {
+          if (e.target !== btn) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activateChat(e);
+          }
         });
 
         const deleteBtn = btn.querySelector('.delete-chat-btn');

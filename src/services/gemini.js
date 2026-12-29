@@ -1,5 +1,6 @@
 import { apiUrl } from './api.js';
 import { getAuth } from 'firebase/auth';
+import { buildFallbackTitle } from './chatTitle';
 
 class SmartChatSession {
     constructor(options = {}) {
@@ -82,7 +83,7 @@ export const GeminiService = {
             return data.text.trim();
         } catch (error) {
             console.warn('Title generation failed:', error);
-            return message.substring(0, 20) + '...';
+            return buildFallbackTitle(message);
         }
     },
 };
