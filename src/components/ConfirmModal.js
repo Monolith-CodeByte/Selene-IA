@@ -40,8 +40,8 @@ export class ConfirmModal {
 
     open(onConfirm) {
         this.onConfirm = onConfirm;
-        this.element.classList.remove('hidden');
-        this.element.classList.add('fade-in');
+        this.element.classList.remove('hidden', 'closing');
+        this.element.classList.add('open');
 
         // Re-bind confirm button
         const confirmBtn = this.element.querySelector('#confirm-delete');
@@ -55,7 +55,7 @@ export class ConfirmModal {
     }
 
     close() {
+        this.element.classList.remove('open');
         this.element.classList.add('hidden');
-        this.element.classList.remove('fade-in');
     }
 }

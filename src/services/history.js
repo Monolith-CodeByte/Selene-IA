@@ -1,4 +1,5 @@
 import { db, auth } from '../firebase-config';
+import { buildFallbackTitle } from './chatTitle';
 import {
     collection,
     addDoc,
@@ -25,7 +26,7 @@ export const ChatHistoryService = {
         if (!currentChatId) {
             const chatsRef = collection(db, 'users', userId, 'chats');
             const newChatDoc = await addDoc(chatsRef, {
-                title: message.substring(0, 30) + "...", // Simple title from first message
+                title: buildFallbackTitle(message), // Simple title from first message
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
             });

@@ -4,6 +4,7 @@ import './styles/login-error.css';
 import './styles/onboarding.css';
 import './styles/chat.css';
 import './styles/sidebar.css';
+import './styles/confirm-modal.css';
 import './styles/cookie-consent.css';
 import './styles/update-banner.css';
 
