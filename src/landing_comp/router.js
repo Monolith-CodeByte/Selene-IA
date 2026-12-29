@@ -1,5 +1,25 @@
 import { ContactValidationError, submitContactMessage } from '../services/contact.js';
 
+/**
+ * Resolve a location hash to a literal element id.
+ *
+ * A hash is not a CSS selector: characters such as '.', ':' or '[' are valid in
+ * ids but change the meaning of a selector and can make querySelector throw.
+ * Malformed percent-encoding is treated as "no target" instead of an error.
+ */
+export function getHashId(hash) {
+    if (!hash || hash === '#') return null;
+
+    let id;
+    try {
+        id = decodeURIComponent(hash.slice(1));
+    } catch {
+        return null;
+    }
+
+    return id === '' ? null : id;
+}
+
 // Simple SPA Router for Vanilla JS
 class Router {
     constructor(routes) {
@@ -17,8 +37,14 @@ class Router {
         // styles/style.css is the official stylesheet for the landing.
         // styles/globlas.css belongs to a different Tailwind variant and
         // should not be loaded in parallel with this one.
-        await import('../styles/style.css');
-        this.landingStylesLoaded = true;
+        try {
+            await import('../styles/style.css');
+            this.landingStylesLoaded = true;
+        } catch (error) {
+            // Navigation must not depend on the stylesheet chunk. Leave the
+            // flag unset so the next navigation can retry the import.
+            console.error('[Router] Failed to load landing styles', error);
+        }
     }
 
     handleClick(e) {
@@ -54,19 +80,16 @@ class Router {
         app.style.transition = 'opacity 0.2s ease';
 
         setTimeout(() => {
-            app.innerHTML = route();
-            app.style.opacity = '1';
-            this.initializeInteractivity();
-
-            if (window.location.hash) {
-                const target = document.querySelector(window.location.hash);
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    return;
-                }
+            try {
+                app.innerHTML = route();
+                app.style.opacity = '1';
+                this.initializeInteractivity();
+                this.scrollToHash(window.location.hash);
+            } catch (error) {
+                // A render failure must not leave #app hidden or transparent.
+                app.style.opacity = '1';
+                console.error('[Router] Failed to render route', error);
             }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 200);
     }
 
@@ -149,6 +172,24 @@ class Router {
 
     setLoginHandler(handler) {
         this.onLogin = handler;
+    }
+
+    scrollToHash(hash) {
+        try {
+            const id = getHashId(hash);
+
+            if (id) {
+                const target = document.getElementById(id);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (error) {
+            console.error('[Router] Failed to scroll to hash', error);
+        }
     }
 
     init() {
